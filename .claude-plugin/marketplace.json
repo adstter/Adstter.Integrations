@@ -1,0 +1,17 @@
+{
+  "name": "adstter-integrations",
+  "owner": {
+    "name": "Adstter"
+  },
+  "metadata": {
+    "description": "Public Claude Code skills for integrating external systems with the Adstter Digital Signage API. Built entirely on the public API documentation (https://github.com/adstter/api_documentation/wiki).",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "adstter-api",
+      "source": "./skills/adstter-api",
+      "description": "Integrate with the Adstter Digital Signage API: authenticate, upload art, create ads & campaigns, publish to screens with a schedule, override a single ad's calendar inside a campaign, and pull performance stats. Source of truth is the public api_documentation wiki."
+    }
+  ]
+}
