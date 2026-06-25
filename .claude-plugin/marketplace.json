@@ -11,7 +11,7 @@
     {
       "name": "adstter-api",
       "source": "./skills/adstter-api",
-      "description": "Integrate with the Adstter Digital Signage API: authenticate, upload art, create ads & campaigns, publish to screens with a schedule, override a single ad's calendar inside a campaign, and pull performance stats. Source of truth is the public api_documentation wiki."
+      "description": "Help a dev team integrate THEIR software with the Adstter Digital Signage API: implement the Auth0 token exchange/refresh in their app, build an API client, wire the endpoints (ads, campaigns, publishing with a calendar, per-ad schedule override, stats) into their system, handle pagination/retries/errors, and debug the integration. Source of truth is the public api_documentation wiki."
     }
   ]
 }

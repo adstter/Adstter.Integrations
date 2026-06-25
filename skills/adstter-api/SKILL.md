@@ -1,71 +1,59 @@
 ---
 name: adstter-api
-description: Integrate with the Adstter Digital Signage API. Use when the user wants to operate Adstter from their own tools or scripts — authenticate with an Adstter service account, upload art (image/video/audio), create or update ads and campaigns, publish content to screens or screen-groups with a schedule/calendar, give a single ad its own schedule inside a campaign, extend/shorten/unpublish a publication, or pull performance/reproduction stats. Triggers on "Adstter API", "publish a campaign", "publish to a screen/pantalla", "Adstter stats", "create an ad in Adstter", "publicationInfo", "integrate with Adstter". Source of truth is the public api_documentation wiki.
-allowed-tools: Read, Bash, WebFetch
+description: Help a development team integrate THEIR software with the Adstter Digital Signage API. Use when a developer is writing or maintaining code in their own product that calls the Adstter API — implementing the Auth0 token exchange and refresh inside their app, building a typed API client/wrapper/SDK, wiring endpoints (ads, campaigns, publishing, stats) into their backend, mapping Adstter entities to their domain model, handling pagination/retries/errors, or debugging their integration's HTTP/auth failures. Triggers on "integrate with Adstter", "Adstter API client", "call the Adstter API from <language>", "Adstter OAuth / id_token / refresh token in my app", "publish to Adstter from our system", "pull Adstter stats into our dashboard". Source of truth is the public api_documentation wiki.
+allowed-tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch
 ---
 
-# Adstter API integration
+# Integrate your software with the Adstter API
 
-This skill helps a developer integrate an external system with **Adstter Digital Signage** through its public API. The **single source of truth** is the public documentation wiki:
+This skill helps a **development team build and maintain an integration with the Adstter Digital Signage API inside their own codebase** — any language/stack. You are not operating Adstter on the user's behalf through chat; you are helping them write durable code that does, and debugging it when it misbehaves.
+
+The **single source of truth** is the public documentation wiki:
 
 > https://github.com/adstter/api_documentation/wiki
 
-The `reference/` files bundled with this skill are **condensed, public quick-references**. When the user needs current specifics, an exact payload, or an endpoint not covered here, **fetch the relevant wiki page** (`WebFetch`) rather than guessing.
+The `reference/` files bundled here are **condensed, public quick-references**. For an exact payload, a current endpoint, or anything not covered, **fetch the relevant wiki page** (`WebFetch`) rather than guessing.
 
 ## Ground rules
 
-- **Public information only.** Everything here comes from the public wiki/Swagger. Never invent undocumented endpoints or behavior.
-- **Never hardcode credentials.** The user holds a service-account package (`CLIENT_ID`, `CLIENT_SECRET`, `REFRESH_TOKEN`, `USER_ID`). Read them from the user's environment or secret manager at runtime; never write them into files or commit them.
-- **Confirm before destructive calls.** Unpublishing and deleting (ads, campaigns, publications) are reversible only by re-creating the entity — confirm with the user first.
-- **Schedules use the screen's local time.** Date strings are `YYYY-MM-DDTHH:mm:ss` in the screen's local timezone; a trailing `Z` is ignored by the backend. Don't convert to UTC.
+- **Public information only.** Everything comes from the public wiki/Swagger. Never invent undocumented endpoints or behavior.
+- **Secrets belong in the partner's app config**, not in code or this repo. Generate code that reads `CLIENT_ID` / `CLIENT_SECRET` / `REFRESH_TOKEN` / `USER_ID` from environment variables or a secret manager.
+- **Write code that fits their codebase.** Match their language, HTTP client, error-handling style, and project layout. Don't impose a stack.
+- **Confirm before destructive calls** when testing (unpublish/delete are reversible only by re-creating the entity).
 
-## The big picture
+## How to help them integrate
 
-Adstter has two sides of every publication:
+Work through these as needed for what they're building.
 
-- **Publishables** — content you create: an **Ad** (one piece) or a **Campaign** (a group of ads).
-- **Publishers** — where it shows: a **Device** (one screen) or a **DeviceGroup** (a group of screens).
+1. **Understand the goal & stack.** What does their product need to do with Adstter (publish content? sync screens? pull reproduction stats into a dashboard?) and in what language/framework? That decides what you build.
 
-A **Publication** ties a publishable to a publisher, and a **`PublicationInfo`** holds the *schedule/calendar* of that publication (start/end dates, hours/days grid, frequency, budget).
+2. **Implement authentication in their app.** Exchange the long-lived refresh token for an Auth0 `id_token`, then send it as `access_token` with `userId` on every call. Build it as a small **token provider that caches the `id_token` until it expires and refreshes on demand** — not a fresh exchange per request. → `reference/authentication.md` · `reference/integration-patterns.md` · [wiki: Autenticación](https://github.com/adstter/api_documentation/wiki/Autenticación)
 
-## Typical integration flow
+3. **Build a thin API client.** A small module exposing the endpoints they need, with one place that injects auth + `userId` + `alt=json` and parses responses. → `reference/integration-patterns.md` (suggested client shape).
 
-Walk these in order; each links to the authoritative wiki page.
+4. **Wire the flows they need:**
+   - **Publishing** (create ad/campaign, list screens/groups, publish with a calendar — the *two-step* publish) → `reference/publishing.md` · [wiki: Guía publishers](https://github.com/adstter/api_documentation/wiki/Guía-de-integración-para-publishers)
+   - **Per-ad schedule inside a campaign** (the `PublicationInfo` override) → `reference/publication-info.md` · [wiki](https://github.com/adstter/api_documentation/wiki/PublicationInfo-y-override-por-anuncio)
+   - **Performance stats** (per screen / per ad / per campaign) → `reference/stats.md` · [wiki: Reportes](https://github.com/adstter/api_documentation/wiki/Reportes-de-desempeño-de-campañas)
 
-1. **Authenticate** → `reference/authentication.md` · [wiki: Autenticación](https://github.com/adstter/api_documentation/wiki/Autenticación)
-   Exchange the long-lived refresh token for an Auth0 `id_token`; send it as `access_token` on every call along with `userId`.
-2. **Upload art** (image/video/audio) → [wiki: Guía publishers §1](https://github.com/adstter/api_documentation/wiki/Guía-de-integración-para-publishers#1-subir-un-arte-imagen-video-o-audio)
-3. **Create an ad** from the uploaded art → [wiki §2](https://github.com/adstter/api_documentation/wiki/Guía-de-integración-para-publishers#2-crear-un-anuncio)
-4. **Create a campaign and add ads** → `reference/publishing.md` · [wiki §3](https://github.com/adstter/api_documentation/wiki/Guía-de-integración-para-publishers#3-crear-una-campaña-y-agregarle-anuncios)
-5. **List screens / groups** → [wiki §4](https://github.com/adstter/api_documentation/wiki/Guía-de-integración-para-publishers#4-listar-pantallas-y-grupos-de-pantallas)
-6. **Publish with a calendar** (two-step: create `PublicationInfo`, then the publication) → `reference/publishing.md` · [wiki §5](https://github.com/adstter/api_documentation/wiki/Guía-de-integración-para-publishers#5-publicar-en-una-pantalla-o-grupo-con-un-calendario)
-7. **Give one ad its own schedule inside a campaign** → `reference/publication-info.md` · [wiki: PublicationInfo override](https://github.com/adstter/api_documentation/wiki/PublicationInfo-y-override-por-anuncio)
-8. **Extend / shorten / unpublish / delete** → [wiki §6–§7](https://github.com/adstter/api_documentation/wiki/Guía-de-integración-para-publishers#6-extender-o-acortar-una-publicación)
-9. **Performance reports / stats** → `reference/stats.md` · [wiki: Reportes de desempeño](https://github.com/adstter/api_documentation/wiki/Reportes-de-desempeño-de-campañas)
+5. **Encode the gotchas in code, not in their heads:** the two-step publish (inline fails silently with `code:0`), schedule dates in the **screen's local time** (trailing `Z` ignored), screen-group kind is `DeviceGroup` (not `Group`), POST bodies need `content-type: application/json`, cursor pagination for device/group queries, and "stats of a campaign" use `findStatsByPublicationPublishable…` not `findStatsByPublishable…`. → `reference/integration-patterns.md`
 
-## How to make a call
+6. **Test against the API.** Help them write a smoke test / script that authenticates and does one read call, then build up. Use their own service-account credentials from env; never hardcode.
 
-Every call follows the same shape (mirror the wiki's shell convention so snippets are copy-paste compatible):
+7. **Debug their integration.** When a call fails, reason from the symptom: `401/500` → token/audience/base-URL; empty result on campaign stats → wrong stats endpoint; `code:0` but nothing persisted → inline publish instead of two-step; body not parsed → missing `content-type`.
 
-```bash
-BASE="https://front-end-dot-papirodev.appspot.com/_ah/api"   # base del API (ver wiki Autenticación)
-Q="userId=${USER_ID}&access_token=${ID_TOKEN}&alt=json"      # query params en cada llamada
-H=(-H 'content-type: application/json' -H 'accept: */*')     # headers
-```
+## Producing code
 
-Then e.g. list screens:
-
-```bash
-curl -sS "${BASE}/publishers/v1/findDevicesByQuery?${Q}&query=" "${H[@]}"
-```
-
-See `reference/authentication.md` for how to obtain `ID_TOKEN`.
+- Generate the auth token-provider and a small client module in their language; keep endpoint URLs and the `{kind, appId, id}` entity shape in one place.
+- Prefer small, readable functions over a giant SDK unless they ask for one.
+- Reflect the wiki's shell conventions (`BASE`, `Q`, `H`) when showing curl, so snippets map cleanly onto their HTTP code.
 
 ## Reference files
 
-- `reference/authentication.md` — get an `id_token`, the base URL, the per-call anatomy.
+- `reference/authentication.md` — get an `id_token`, base URL, per-call anatomy.
+- `reference/integration-patterns.md` — token caching/refresh, client structure, pagination, retries, error handling, the cross-cutting gotchas (for writing robust integration code).
 - `reference/publishing.md` — create campaign, add ads, publish to a screen/group with a calendar.
-- `reference/publication-info.md` — how `PublicationInfo` works (defaults vs override) and how to give one ad its own schedule inside a campaign.
+- `reference/publication-info.md` — how `PublicationInfo` works (defaults vs override) and giving one ad its own schedule inside a campaign.
 - `reference/stats.md` — performance reports per screen, per ad, per campaign.
 
 When a reference file and the live wiki disagree, **the wiki wins** — and tell the user so the reference can be refreshed.

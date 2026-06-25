@@ -1,8 +1,8 @@
 # Adstter.Integrations
 
-Un marketplace público de **skills** de [Claude Code](https://claude.com/claude-code) para integrar sistemas externos con la plataforma de **Adstter Digital Signage** — a través de su API pública.
+Un marketplace público de **skills** de [Claude Code](https://claude.com/claude-code) para que **equipos de desarrollo externos integren su propio software** con la plataforma de **Adstter Digital Signage** — a través de su API pública.
 
-Si eres una plataforma de publishers, una agencia o cualquier tercero que necesita operar Adstter desde sus propias herramientas (publicar campañas, administrar contenido, consultar estadísticas de reproducción), instala la skill de aquí y Claude Code sabrá cómo manejar el API por ti.
+Esto **no** es una herramienta para operar Adstter por chat: es una skill que ayuda a tus desarrolladores a **escribir y mantener el código de integración dentro de su propio producto** (en cualquier lenguaje/stack) — implementar el flujo de autenticación de Auth0 en su backend, construir un cliente del API, conectar los endpoints (anuncios, campañas, publicación, estadísticas) a su sistema, y depurar su integración.
 
 > **Solo información pública.** Todo lo que hay en este repo proviene de la **[wiki pública de documentación del API de Adstter](https://github.com/adstter/api_documentation/wiki)**. No contiene herramientas internas, ni credenciales, ni detalles de la infraestructura interna de Adstter. Las credenciales de tu cuenta de servicio se quedan en tu máquina y nunca se suben aquí.
 
@@ -15,18 +15,19 @@ En [Claude Code](https://claude.com/claude-code):
 /plugin install adstter-api@adstter-integrations
 ```
 
-Luego simplemente pide, por ejemplo:
+Luego, mientras desarrollas, pide cosas como:
 
-- *"Ayúdame a autenticarme contra el API de Adstter con mi cuenta de servicio."*
-- *"Sube este video como un anuncio y publícalo en la pantalla 5707799909236736 por las próximas dos semanas."*
-- *"Dale a este anuncio su propio horario dentro de la campaña Primavera."*
-- *"Saca un reporte de desempeño por pantalla de la campaña X para mayo."*
+- *"Implementa el intercambio de refresh token de Auth0 por un `id_token` en mi backend (Node / Python / Java / Go), con cache y refresh."*
+- *"Genera un cliente del API de Adstter en mi lenguaje, con un solo lugar que inyecte auth y `userId`."*
+- *"Conecta mi sistema para crear una campaña, publicarla en un grupo de pantallas con calendario, y leer las estadísticas."*
+- *"Mi llamada a publish devuelve `code:0` pero no persiste nada — ¿qué estoy haciendo mal?"*
+- *"Pagina correctamente el listado de pantallas y mete las stats de campaña en nuestro dashboard."*
 
 ## Qué incluye
 
 | Skill | Propósito |
 |---|---|
-| **adstter-api** | Integración end-to-end con el API de Adstter: autenticación, subir artes, crear anuncios y campañas, publicar en pantallas/grupos con un calendario, override del horario de un anuncio dentro de una campaña, y reportes de desempeño. Siempre toma la wiki pública como fuente de verdad. |
+| **adstter-api** | Ayuda a tu equipo a **integrar su software con el API de Adstter**: implementar la autenticación de Auth0 (con cache/refresh del token) en su app, construir un cliente del API, conectar los flujos (anuncios, campañas, publicación con calendario, override por anuncio, estadísticas), manejar paginación/reintentos/errores, y depurar la integración. Siempre toma la wiki pública como fuente de verdad. |
 
 ## Cómo funciona el onboarding
 
